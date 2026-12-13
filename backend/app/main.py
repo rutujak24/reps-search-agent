@@ -1,20 +1,26 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Query
+from typing import Literal
 
+from fastapi import FastAPI, Query
+from pydantic import BaseModel
+
+from app.core.config import settings
 from app.db.connection import get_conn
 from app.db.seed import seed_database
 from app.services.scope_service import UserScope, get_user_scope
+from app.services.vector_store import SearchHit, ensure_vector_index, get_qdrant_client, search_scoped
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     seed_database()
+    ensure_vector_index()
     yield
 
 
 app = FastAPI(
     title="Reps Knowledge-to-Action Search Engine",
-    version="0.1.0",
+    version="0.2.0",
     lifespan=lifespan,
 )
 
@@ -30,6 +36,19 @@ TABLES = (
 )
 
 
+class RetrieveRequest(BaseModel):
+    company_id: str
+    user_id: str
+    query: str
+    source_mode: Literal["all", "knowledge", "history"] = "all"
+    top_k: int | None = None
+
+
+class RetrieveResponse(BaseModel):
+    scope: UserScope
+    hits: list[SearchHit]
+
+
 @app.get("/health")
 def health_check():
     counts: dict[str, int] = {}
@@ -38,7 +57,10 @@ def health_check():
             for table in TABLES:
                 cur.execute(f"SELECT COUNT(*) AS cnt FROM {table}")
                 counts[table] = cur.fetchone()["cnt"]
-    return {"status": "ok", "tables": counts}
+    qdrant_points = get_qdrant_client().count(
+        collection_name=settings.qdrant_collection, exact=True
+    ).count
+    return {"status": "ok", "tables": counts, "qdrant_points": qdrant_points}
 
 
 @app.get("/api/companies")
@@ -85,3 +107,15 @@ def list_company_users(
 )
 def read_user_scope(company_id: str, user_id: str):
     return get_user_scope(company_id=company_id, user_id=user_id)
+
+
+@app.post("/api/search/retrieve", response_model=RetrieveResponse)
+def retrieve_scoped_chunks(req: RetrieveRequest):
+    scope = get_user_scope(company_id=req.company_id, user_id=req.user_id)
+    hits = search_scoped(
+        query=req.query,
+        scope=scope,
+        source_mode=req.source_mode,
+        top_k=req.top_k,
+    )
+    return RetrieveResponse(scope=scope, hits=hits)
