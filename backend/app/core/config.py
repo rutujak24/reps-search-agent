@@ -7,8 +7,11 @@ class Settings(BaseSettings):
 
     qdrant_host: str = "qdrant"
     qdrant_port: int = 6333
+    qdrant_path: str = ""
     qdrant_collection: str = "reps_knowledge"
     embed_model: str = "BAAI/bge-small-en-v1.5"
+    seed_zip_path: str = "/app/seed_data.zip"
+    frontend_dir: str = ""
 
     top_k: int = 6
     min_relevance_score: float = 0.42
