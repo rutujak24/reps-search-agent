@@ -1,11 +1,11 @@
 FROM python:3.10-slim
 
-RUN apt-get update && apt-get install -y --no-install-recommends postgresql && rm -rf /var/lib/apt/lists/*
-
 WORKDIR /app
 
 COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+
+RUN python -c "from fastembed import TextEmbedding; list(TextEmbedding('BAAI/bge-small-en-v1.5').embed(['init']))"
 
 COPY backend/app ./app
 COPY frontend ./frontend
@@ -13,7 +13,7 @@ COPY seed_data.zip ./seed_data.zip
 COPY start_hf.sh ./start_hf.sh
 RUN chmod +x ./start_hf.sh
 
-ENV DATABASE_URL=postgresql://reps:reps_secret@127.0.0.1:5432/reps_db \
+ENV DATABASE_URL=sqlite:////tmp/reps.db \
     QDRANT_PATH=/tmp/qdrant_db \
     DATA_DIR=/app/data \
     SEED_ZIP_PATH=/app/seed_data.zip \
