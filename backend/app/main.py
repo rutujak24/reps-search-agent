@@ -2,12 +2,16 @@ from contextlib import asynccontextmanager
 from typing import Literal
 
 from fastapi import FastAPI, Query
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from app.core.config import settings
 from app.db.connection import get_conn
 from app.db.seed import seed_database
 from app.services.scope_service import UserScope, get_user_scope
+from app.services.search_engine import run_search, stream_search_events
 from app.services.vector_store import SearchHit, ensure_vector_index, get_qdrant_client, search_scoped
 
 
@@ -20,9 +24,18 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title="Reps Knowledge-to-Action Search Engine",
-    version="0.2.0",
+    version="0.3.0",
     lifespan=lifespan,
 )
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.mount("/raw_assets", StaticFiles(directory=f"{settings.data_dir}/raw_assets"), name="raw_assets")
 
 TABLES = (
     "companies",
@@ -47,6 +60,12 @@ class RetrieveRequest(BaseModel):
 class RetrieveResponse(BaseModel):
     scope: UserScope
     hits: list[SearchHit]
+
+
+class SearchRequest(BaseModel):
+    company_id: str
+    user_id: str
+    query: str
 
 
 @app.get("/health")
@@ -119,3 +138,24 @@ def retrieve_scoped_chunks(req: RetrieveRequest):
         top_k=req.top_k,
     )
     return RetrieveResponse(scope=scope, hits=hits)
+
+
+@app.post("/api/search")
+async def search_json(req: SearchRequest):
+    return await run_search(
+        company_id=req.company_id,
+        user_id=req.user_id,
+        query=req.query,
+    )
+
+
+@app.post("/api/search/stream")
+async def search_stream(req: SearchRequest):
+    return StreamingResponse(
+        stream_search_events(
+            company_id=req.company_id,
+            user_id=req.user_id,
+            query=req.query,
+        ),
+        media_type="text/event-stream",
+    )

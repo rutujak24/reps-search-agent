@@ -15,6 +15,12 @@ class Settings(BaseSettings):
     top_k: int = 6
     min_relevance_score: float = 0.42
 
+    llm_provider: str = "gemini"
+    gemini_api_key: str = ""
+    gemini_chat_model: str = "gemini-2.5-flash"
+    openai_api_key: str = ""
+    openai_chat_model: str = "gpt-4o-mini"
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 
