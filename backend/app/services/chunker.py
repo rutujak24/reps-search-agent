@@ -9,8 +9,6 @@ from app.db.connection import get_conn
 
 @dataclass
 class ChunkRecord:
-    """Single searchable text unit with deterministic tenant and citation metadata."""
-
     chunk_id: str
     text: str
     company_id: str
@@ -227,13 +225,12 @@ def _chunk_asset_json(
 
 
 def build_all_chunks() -> list[ChunkRecord]:
-    """Read all Watch assets, Personal Submissions, and AI Coach Feedback into chunks."""
     assets_dir = Path(settings.data_dir) / "assets"
     all_chunks: list[ChunkRecord] = []
 
     with get_conn() as conn:
         with conn.cursor() as cur:
-            # 1. Watch Rep knowledge assets
+            # Watch Rep knowledge assets
             cur.execute(
                 """
                 SELECT r.id AS rep_id, r.play_id, r.company_id, r.prompt_title, r.prompt_text,
@@ -266,7 +263,7 @@ def build_all_chunks() -> list[ChunkRecord]:
                     )
                 )
 
-            # 2. Personal Practice Submissions
+            # Personal practice submissions
             cur.execute(
                 """
                 SELECT s.id AS submission_id, s.user_id, s.rep_id, s.company_id, s.submission_type,
@@ -300,7 +297,7 @@ def build_all_chunks() -> list[ChunkRecord]:
                     )
                 )
 
-            # 3. AI Coach Feedback on Practice Submissions
+            # Coach feedback on submissions
             cur.execute(
                 """
                 SELECT f.id AS feedback_id, f.submission_id, f.company_id, f.score, f.text,

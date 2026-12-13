@@ -14,7 +14,6 @@ RETRY_DELAYS = (3, 6, 10, 15)
 
 
 async def generate_json(system_prompt: str, user_prompt: str) -> dict:
-    """Run a non-streaming deterministic JSON completion with 429 retry."""
     if settings.llm_provider == "openai":
         headers = {
             "Authorization": f"Bearer {settings.openai_api_key}",
@@ -79,7 +78,6 @@ async def generate_json(system_prompt: str, user_prompt: str) -> dict:
 
 
 async def stream_text(system_prompt: str, user_prompt: str) -> AsyncIterator[str]:
-    """Stream text chunks token-by-token from Gemini or OpenAI with 429 retry."""
     if settings.llm_provider == "openai":
         headers = {
             "Authorization": f"Bearer {settings.openai_api_key}",

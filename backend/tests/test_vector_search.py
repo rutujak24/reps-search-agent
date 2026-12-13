@@ -40,7 +40,6 @@ def test_personal_video_submission_deep_link():
 
 def test_cross_company_and_unassigned_play_blocked_before_vector_search():
     with TestClient(app) as client:
-        # Case 2.1: sophie-aetheris searching Kyberon GridMaster
         r1 = client.post(
             "/api/search/retrieve",
             json={
@@ -54,7 +53,6 @@ def test_cross_company_and_unassigned_play_blocked_before_vector_search():
             assert h["company_id"] == "comp-aetheris-002"
             assert "GridMaster" not in h["text"]
 
-        # Case 2.2: leo-aetheris searching unassigned Nuvia play
         r2 = client.post(
             "/api/search/retrieve",
             json={

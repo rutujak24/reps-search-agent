@@ -1,5 +1,3 @@
-"""Centralized guardrail responses and prompts (designed for easy Live-Modding)."""
-
 OUT_OF_SCOPE_RESPONSE = (
     "I am a specialized search engine for your assigned Reps materials. "
     "I cannot assist with queries outside of your professional scope."
