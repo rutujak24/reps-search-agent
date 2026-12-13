@@ -18,6 +18,14 @@ services:
       timeout: 5s
       retries: 10
 
+  qdrant:
+    image: qdrant/qdrant:v1.12.4
+    container_name: reps-qdrant
+    ports:
+      - "${QDRANT_PORT:-6333}:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
   api:
     build:
       context: ./backend
@@ -26,6 +34,8 @@ services:
       - .env
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-reps}:${POSTGRES_PASSWORD:-reps_secret}@postgres:5432/${POSTGRES_DB:-reps_db}
+      QDRANT_HOST: qdrant
+      QDRANT_PORT: 6333
       DATA_DIR: /app/data
     ports:
       - "8000:8000"
@@ -33,9 +43,14 @@ services:
       - ./data:/app/data:ro
       - ./backend/app:/app/app
       - ./backend/tests:/app/tests
+      - fastembed_cache:/root/.cache/fastembed
     depends_on:
       postgres:
         condition: service_healthy
+      qdrant:
+        condition: service_started
 
 volumes:
   pg_data:
+  qdrant_data:
+  fastembed_cache:
