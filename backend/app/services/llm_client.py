@@ -38,7 +38,11 @@ async def generate_json(system_prompt: str, user_prompt: str) -> dict:
                 resp.raise_for_status()
                 return json.loads(resp.json()["choices"][0]["message"]["content"])
 
-    url = f"{GEMINI_BASE_URL}/{settings.gemini_chat_model}:generateContent?key={settings.gemini_api_key}"
+    url = f"{GEMINI_BASE_URL}/{settings.gemini_chat_model}:generateContent"
+    headers = {
+        "Content-Type": "application/json",
+        "X-goog-api-key": settings.gemini_api_key,
+    }
     payload = {
         "systemInstruction": {"parts": [{"text": system_prompt}]},
         "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
@@ -51,7 +55,7 @@ async def generate_json(system_prompt: str, user_prompt: str) -> dict:
     async with httpx.AsyncClient(timeout=45.0) as client:
         for attempt in range(len(RETRY_DELAYS) + 1):
             try:
-                resp = await client.post(url, json=payload)
+                resp = await client.post(url, headers=headers, json=payload)
             except httpx.TransportError:
                 if attempt < len(RETRY_DELAYS):
                     await asyncio.sleep(RETRY_DELAYS[attempt])
@@ -112,10 +116,11 @@ async def stream_text(system_prompt: str, user_prompt: str) -> AsyncIterator[str
                     return
         return
 
-    url = (
-        f"{GEMINI_BASE_URL}/{settings.gemini_chat_model}:streamGenerateContent"
-        f"?alt=sse&key={settings.gemini_api_key}"
-    )
+    url = f"{GEMINI_BASE_URL}/{settings.gemini_chat_model}:streamGenerateContent?alt=sse"
+    headers = {
+        "Content-Type": "application/json",
+        "X-goog-api-key": settings.gemini_api_key,
+    }
     payload = {
         "systemInstruction": {"parts": [{"text": system_prompt}]},
         "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
@@ -126,7 +131,7 @@ async def stream_text(system_prompt: str, user_prompt: str) -> AsyncIterator[str
     }
     async with httpx.AsyncClient(timeout=60.0) as client:
         for attempt in range(len(RETRY_DELAYS) + 1):
-            async with client.stream("POST", url, json=payload) as resp:
+            async with client.stream("POST", url, headers=headers, json=payload) as resp:
                 if resp.status_code in RETRYABLE_STATUSES and attempt < len(RETRY_DELAYS):
                     await asyncio.sleep(RETRY_DELAYS[attempt])
                     continue
