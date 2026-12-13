@@ -13,8 +13,6 @@ from app.services.scope_service import UserScope
 
 
 class SearchHit(BaseModel):
-    """Retrieved chunk with hybrid relevance score and deep-link citation."""
-
     chunk_id: str
     score: float
     vector_score: float
@@ -43,7 +41,6 @@ def get_qdrant_client() -> QdrantClient:
 
 
 def ensure_vector_index() -> int:
-    """Create Qdrant collection and index all chunks once if empty."""
     client = get_qdrant_client()
     collection = settings.qdrant_collection
 
@@ -88,7 +85,6 @@ def _tokenize(text: str) -> list[str]:
 
 
 def _fuzzy_overlap_score(query: str, text: str) -> float:
-    """Reward exact and near-spelling matches (e.g. 'Sentalink' -> 'Sentilink')."""
     q_tokens = _tokenize(query)
     if not q_tokens:
         return 0.0
@@ -108,7 +104,6 @@ def _fuzzy_overlap_score(query: str, text: str) -> float:
 
 
 def _build_scope_filter(scope: UserScope, source_mode: str = "all") -> models.Filter:
-    """Build deterministic Qdrant filter enforcing company, assigned plays, and own user_id."""
     branch_filters: list[models.Condition] = []
 
     if source_mode in ("all", "knowledge") and scope.allowed_play_ids:
@@ -164,7 +159,6 @@ def search_scoped(
     source_mode: str = "all",
     top_k: int | None = None,
 ) -> list[SearchHit]:
-    """Run pre-filtered Qdrant vector search + fuzzy lexical boost."""
     k = top_k or settings.top_k
     query_vec = list(get_embedder().embed([query]))[0].tolist()
     q_filter = _build_scope_filter(scope=scope, source_mode=source_mode)

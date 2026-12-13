@@ -26,7 +26,6 @@ VALID_INTENTS = {
 
 
 async def classify_intent(query: str) -> tuple[str, str]:
-    """Classify query intent using the LLM router (no brittle regex)."""
     result = await generate_json(
         system_prompt=INTENT_ROUTER_PROMPT,
         user_prompt=f"Query: {query}",
@@ -56,7 +55,6 @@ def _format_context(hits: list[SearchHit]) -> str:
 
 
 def _extract_cited_items(answer: str, hits: list[SearchHit]) -> list[dict]:
-    """Match citations actually referenced in the answer (or top hits if grounded)."""
     cited: list[dict] = []
     seen: set[str] = set()
     for h in hits:
@@ -99,7 +97,6 @@ async def stream_search_events(
     user_id: str,
     query: str,
 ) -> AsyncIterator[str]:
-    """Run deterministic scoping -> intent routing -> retrieval -> guarded streaming."""
     scope: UserScope = get_user_scope(company_id=company_id, user_id=user_id)
     intent, reason = await classify_intent(query)
     source_mode = _source_mode_for_intent(intent)
@@ -313,7 +310,6 @@ async def stream_search_events(
 
 
 async def run_search(company_id: str, user_id: str, query: str) -> dict:
-    """Non-streaming wrapper collecting trace + final payload from the SSE generator."""
     trace = {}
     done = {}
     async for raw_evt in stream_search_events(company_id=company_id, user_id=user_id, query=query):

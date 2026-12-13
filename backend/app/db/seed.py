@@ -23,7 +23,6 @@ def _read_csv(db_dir: Path, suffix: str) -> list[dict[str, str]]:
 
 
 def seed_database() -> None:
-    """Create schema tables if missing and idempotently load source CSV/JSON data."""
     schema_path = Path(__file__).parent / "schema.sql"
     db_dir = Path(settings.data_dir) / "database"
 

@@ -11,8 +11,6 @@ class AssignedPlay(BaseModel):
 
 
 class UserScope(BaseModel):
-    """Deterministic multi-tenant permission envelope for a single user."""
-
     company_id: str
     company_name: str = ""
     user_id: str
@@ -28,7 +26,6 @@ class UserScope(BaseModel):
 
 
 def get_user_scope(company_id: str, user_id: str) -> UserScope:
-    """Resolve the exact Plays, Watch Assets, and Personal Submissions visible to user_id."""
     with get_conn() as conn:
         with conn.cursor() as cur:
             cur.execute(
