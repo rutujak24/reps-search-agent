@@ -50,6 +50,15 @@ services:
       qdrant:
         condition: service_started
 
+  frontend:
+    build:
+      context: ./frontend
+    container_name: reps-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+
 volumes:
   pg_data:
   qdrant_data:
