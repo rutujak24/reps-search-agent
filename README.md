@@ -4,7 +4,15 @@ Multi-tenant search engine for Reps that lets sales representatives search their
 
 ## Quick Start
 
-1. Configure environment variables:
+1. Place the provided dataset folders (`database/`, `assets/`, `raw_assets/`) inside `./data/`:
+   ```bash
+   mkdir -p data
+   unzip -q database-*.zip -d data
+   unzip -q assets-*.zip -d data
+   unzip -q raw_assets-*.zip -d data
+   ```
+
+2. Configure environment variables:
    ```bash
    cp .env.example .env
    ```
