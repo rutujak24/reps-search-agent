@@ -14,6 +14,7 @@ class UserScope(BaseModel):
     """Deterministic multi-tenant permission envelope for a single user."""
 
     company_id: str
+    company_name: str = ""
     user_id: str
     username: str
     display_name: str
@@ -32,9 +33,11 @@ def get_user_scope(company_id: str, user_id: str) -> UserScope:
         with conn.cursor() as cur:
             cur.execute(
                 """
-                SELECT id, username, display_name, role, segment, is_active, company_id
-                FROM users
-                WHERE id = %s AND company_id = %s
+                SELECT u.id, u.username, u.display_name, u.role, u.segment,
+                       u.is_active, u.company_id, c.name AS company_name
+                FROM users u
+                JOIN companies c ON c.id = u.company_id
+                WHERE u.id = %s AND u.company_id = %s
                 """,
                 (user_id, company_id),
             )
@@ -92,6 +95,7 @@ def get_user_scope(company_id: str, user_id: str) -> UserScope:
 
     return UserScope(
         company_id=user["company_id"],
+        company_name=user["company_name"],
         user_id=user["id"],
         username=user["username"],
         display_name=user["display_name"],

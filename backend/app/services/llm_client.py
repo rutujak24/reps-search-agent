@@ -10,6 +10,7 @@ from app.core.config import settings
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 OPENAI_CHAT_URL = "https://api.openai.com/v1/chat/completions"
 RETRYABLE_STATUSES = {429, 500, 502, 503}
+RETRY_DELAYS = (3, 6, 10, 15)
 
 
 async def generate_json(system_prompt: str, user_prompt: str) -> dict:
@@ -48,16 +49,16 @@ async def generate_json(system_prompt: str, user_prompt: str) -> dict:
         },
     }
     async with httpx.AsyncClient(timeout=45.0) as client:
-        for attempt in range(4):
+        for attempt in range(len(RETRY_DELAYS) + 1):
             try:
                 resp = await client.post(url, json=payload)
             except httpx.TransportError:
-                if attempt < 3:
-                    await asyncio.sleep(2 ** (attempt + 1))
+                if attempt < len(RETRY_DELAYS):
+                    await asyncio.sleep(RETRY_DELAYS[attempt])
                     continue
                 raise
-            if resp.status_code in RETRYABLE_STATUSES and attempt < 3:
-                await asyncio.sleep(2 ** (attempt + 1))
+            if resp.status_code in RETRYABLE_STATUSES and attempt < len(RETRY_DELAYS):
+                await asyncio.sleep(RETRY_DELAYS[attempt])
                 continue
             resp.raise_for_status()
             data = resp.json()
@@ -124,10 +125,10 @@ async def stream_text(system_prompt: str, user_prompt: str) -> AsyncIterator[str
         },
     }
     async with httpx.AsyncClient(timeout=60.0) as client:
-        for attempt in range(4):
+        for attempt in range(len(RETRY_DELAYS) + 1):
             async with client.stream("POST", url, json=payload) as resp:
-                if resp.status_code in RETRYABLE_STATUSES and attempt < 3:
-                    await asyncio.sleep(2 ** (attempt + 1))
+                if resp.status_code in RETRYABLE_STATUSES and attempt < len(RETRY_DELAYS):
+                    await asyncio.sleep(RETRY_DELAYS[attempt])
                     continue
                 resp.raise_for_status()
                 async for line in resp.aiter_lines():
