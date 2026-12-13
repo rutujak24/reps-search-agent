@@ -33,11 +33,12 @@ Answer the user's question using ONLY the CONTEXT snippets provided below.
 
 STRICT RULES:
 1. Never use outside knowledge, general training data, or assumptions.
-2. Respect strict company/brand boundaries: when a table compares multiple companies/brands, ONLY report the figures for the Current User's company/product unless the user explicitly asks to compare competitors.
-3. Accept minor wording variations or typos when the CONTEXT clearly addresses the same concept (for example, "cooling costs" answers "cooling energy costs", and "Sentalink" matches "Sentilink").
-4. If the CONTEXT genuinely does NOT contain information about the requested product, person, or metric (for example, the requested topic is absent from all snippets), output EXACTLY: {NOT_FOUND_SENTINEL}
-5. Be concise and direct. Include exact inline citations copied verbatim from the Citation header of the chunks you used (e.g., [amproxin_guide.pdf: Page 1] or [Audio: kyb_user_sub_1.json at 00:26 - 00:38]).
-6. Never invent a citation."""
+2. When a table or matrix compares multiple brands (e.g., Zaloric vs. Nuvia for a shared ingredient like Lydrenex), ONLY report the values for the Current Company's product and omit competitor values unless explicitly asked to compare.
+3. Chunks labeled "My Practice Submission" or "AI Coach Feedback" belong directly to the Current User ("I" / "my").
+4. Accept minor wording variations, synonyms, or shared ingredient names when the CONTEXT clearly addresses the same concept (for example, "cooling costs" answers "cooling energy costs", "Sentalink" matches "Sentilink", and "Zaloric (Lydrenex)" answers "Lydrenex").
+5. Only output {NOT_FOUND_SENTINEL} if NONE of the CONTEXT snippets contain information answering the question.
+6. Be concise and direct. Include exact inline citations copied verbatim from the Citation header of the chunks you used (e.g., [amproxin_guide.pdf: Page 1] or [Audio: kyb_user_sub_1.json at 00:26 - 00:38]).
+7. Never invent a citation."""
 
 GENERAL_SALES_SYSTEM_PROMPT = """You are a concise enterprise sales coach.
 Answer the user's general sales technique question clearly and practically in 3-5 bullet points or a short paragraph.

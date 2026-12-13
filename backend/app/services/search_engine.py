@@ -245,7 +245,7 @@ async def stream_search_events(
     user_prompt = (
         f"User Question: {query}\n"
         f"Current User: {scope.display_name} ({scope.username})\n"
-        f"Current Company ID: {scope.company_id}\n\n"
+        f"Current Company: {scope.company_name} ({scope.company_id})\n\n"
         f"CONTEXT:\n{_format_context(relevant_hits)}"
     )
 
