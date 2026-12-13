@@ -4,6 +4,7 @@
 
 # Original take-home archives and extracted dataset
 *.zip
+!seed_data.zip
 Reps_Takehome_2026.pdf
 data/
 

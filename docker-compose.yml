@@ -40,7 +40,8 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ./data:/app/data:ro
+      - ./data:/app/data
+      - ./seed_data.zip:/app/seed_data.zip:ro
       - ./backend/app:/app/app
       - ./backend/tests:/app/tests
       - fastembed_cache:/root/.cache/fastembed

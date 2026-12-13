@@ -1,5 +1,6 @@
 import csv
 import json
+import zipfile
 from pathlib import Path
 
 from app.core.config import settings
@@ -22,9 +23,19 @@ def _read_csv(db_dir: Path, suffix: str) -> list[dict[str, str]]:
         return list(csv.DictReader(fh))
 
 
+def _ensure_data_extracted() -> Path:
+    data_root = Path(settings.data_dir)
+    db_dir = data_root / "database"
+    if not db_dir.exists() and Path(settings.seed_zip_path).exists():
+        data_root.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(settings.seed_zip_path, "r") as zf:
+            zf.extractall(data_root)
+    return db_dir
+
+
 def seed_database() -> None:
     schema_path = Path(__file__).parent / "schema.sql"
-    db_dir = Path(settings.data_dir) / "database"
+    db_dir = _ensure_data_extracted()
 
     with get_conn() as conn:
         with conn.cursor() as cur:

@@ -37,6 +37,8 @@ def get_embedder() -> TextEmbedding:
 
 @lru_cache(maxsize=1)
 def get_qdrant_client() -> QdrantClient:
+    if settings.qdrant_path:
+        return QdrantClient(path=settings.qdrant_path)
     return QdrantClient(host=settings.qdrant_host, port=settings.qdrant_port)
 
 

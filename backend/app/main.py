@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, Query
@@ -35,7 +36,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.mount("/raw_assets", StaticFiles(directory=f"{settings.data_dir}/raw_assets"), name="raw_assets")
+raw_assets_dir = Path(settings.data_dir) / "raw_assets"
+if raw_assets_dir.exists():
+    app.mount("/raw_assets", StaticFiles(directory=str(raw_assets_dir)), name="raw_assets")
 
 TABLES = (
     "companies",
@@ -159,3 +162,7 @@ async def search_stream(req: SearchRequest):
         ),
         media_type="text/event-stream",
     )
+
+
+if settings.frontend_dir and Path(settings.frontend_dir).exists():
+    app.mount("/", StaticFiles(directory=settings.frontend_dir, html=True), name="frontend")
