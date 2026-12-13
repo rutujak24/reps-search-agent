@@ -1,3 +1,12 @@
+---
+title: Reps Search Agent
+emoji: 🔍
+colorFrom: slate
+colorTo: blue
+sdk: docker
+app_port: 7860
+---
+
 # Reps Search Agent
 
 Multi-tenant search engine for Reps that lets sales representatives search their assigned training materials (Watch Reps) and personal practice history (Submissions + AI Coach Feedback).
