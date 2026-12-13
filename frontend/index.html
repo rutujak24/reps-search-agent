@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reps Knowledge-to-Action Search</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="topbar">
+      <div>
+        <h1>Reps Search Engine</h1>
+        <p class="subtitle">Multi-tenant Knowledge-to-Action Retrieval</p>
+      </div>
+      <span id="healthBadge" class="badge badge-muted">Connecting...</span>
+    </header>
+
+    <section class="card context-card">
+      <div class="grid-2">
+        <label class="field">
+          <span>Company</span>
+          <select id="companySelect"></select>
+        </label>
+        <label class="field">
+          <span>Sales Representative</span>
+          <select id="userSelect"></select>
+        </label>
+      </div>
+      <div id="scopeBar" class="scope-bar"></div>
+    </section>
+
+    <section class="card search-card">
+      <form id="searchForm" class="search-row">
+        <input
+          id="queryInput"
+          type="text"
+          placeholder="Search assigned Watch Reps or your Practice history..."
+          autocomplete="off"
+          required
+        />
+        <button id="searchBtn" type="submit">Search</button>
+      </form>
+      <div class="quick-prompts">
+        <span class="prompt-label">Try:</span>
+        <button type="button" class="chip" data-q="What is the eradication rate for Streptococcus pneumoniae?">Amproxin efficacy</button>
+        <button type="button" class="chip" data-q="When did I mention cooling energy costs?">My pitch timestamp</button>
+        <button type="button" class="chip" data-q="Show me the GridMaster PUE efficiency table.">Cross-company check</button>
+        <button type="button" class="chip" data-q="How do I handle price objections?">General sales fallback</button>
+        <button type="button" class="chip" data-q="What is the mortality rate for Vax-Alpha?">Unknown product</button>
+        <button type="button" class="chip" data-q="How do I make a chocolate cake?">Out-of-scope</button>
+      </div>
+    </section>
+
+    <section id="resultSection" class="card result-card hidden">
+      <div class="result-header">
+        <span id="tierBadge" class="badge">GROUNDED</span>
+        <span id="intentLabel" class="muted-text"></span>
+      </div>
+
+      <div id="skeleton" class="skeleton-wrap hidden">
+        <div class="skeleton line-lg"></div>
+        <div class="skeleton line-md"></div>
+        <div class="skeleton line-sm"></div>
+      </div>
+
+      <div id="answerText" class="answer-text"></div>
+
+      <div id="citationsWrap" class="citations-wrap hidden">
+        <h3>Sources</h3>
+        <div id="citationsList" class="citations-list"></div>
+      </div>
+
+      <details id="thoughtTrace" class="trace-details hidden">
+        <summary>Thought Trace &amp; Deterministic Scope</summary>
+        <pre id="traceJson"></pre>
+      </details>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
