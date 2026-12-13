@@ -1,0 +1,41 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: reps-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-reps}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-reps_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-reps_db}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-reps} -d ${POSTGRES_DB:-reps_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+    container_name: reps-api
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-reps}:${POSTGRES_PASSWORD:-reps_secret}@postgres:5432/${POSTGRES_DB:-reps_db}
+      DATA_DIR: /app/data
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data:ro
+      - ./backend/app:/app/app
+      - ./backend/tests:/app/tests
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pg_data:
