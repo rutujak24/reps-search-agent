@@ -2,9 +2,10 @@
 .env
 .env.local
 
-# Original take-home archives (extracted under data/)
+# Original take-home archives and extracted dataset
 *.zip
 Reps_Takehome_2026.pdf
+data/
 
 # Python
 __pycache__/
