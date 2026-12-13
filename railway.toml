@@ -1,0 +1,7 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile.hf"
+
+[deploy]
+healthcheckPath = "/health"
+healthcheckTimeout = 180
