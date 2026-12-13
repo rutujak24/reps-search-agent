@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reps Knowledge-to-Action Search</title>
+  <title>Reps Search</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <main class="container">
     <header class="topbar">
       <div>
-        <h1>Reps Search Engine</h1>
-        <p class="subtitle">Multi-tenant Knowledge-to-Action Retrieval</p>
+        <h1>Reps Search</h1>
+        <p class="subtitle">Search assigned training materials and personal practice history</p>
       </div>
       <span id="healthBadge" class="badge badge-muted">Connecting...</span>
     </header>
@@ -23,36 +23,36 @@
           <select id="companySelect"></select>
         </label>
         <label class="field">
-          <span>Sales Representative</span>
+          <span>User</span>
           <select id="userSelect"></select>
         </label>
       </div>
       <div id="scopeBar" class="scope-bar"></div>
     </section>
 
-    <section class="card search-card">
+    <section class="card">
       <form id="searchForm" class="search-row">
         <input
           id="queryInput"
           type="text"
-          placeholder="Search assigned Watch Reps or your Practice history..."
+          placeholder="Ask about your assigned plays or practice submissions..."
           autocomplete="off"
           required
         />
         <button id="searchBtn" type="submit">Search</button>
       </form>
       <div class="quick-prompts">
-        <span class="prompt-label">Try:</span>
+        <span class="prompt-label">Examples:</span>
         <button type="button" class="chip" data-q="What is the eradication rate for Streptococcus pneumoniae?">Amproxin efficacy</button>
-        <button type="button" class="chip" data-q="When did I mention cooling energy costs?">My pitch timestamp</button>
-        <button type="button" class="chip" data-q="Show me the GridMaster PUE efficiency table.">Cross-company check</button>
-        <button type="button" class="chip" data-q="How do I handle price objections?">General sales fallback</button>
-        <button type="button" class="chip" data-q="What is the mortality rate for Vax-Alpha?">Unknown product</button>
-        <button type="button" class="chip" data-q="How do I make a chocolate cake?">Out-of-scope</button>
+        <button type="button" class="chip" data-q="When did I mention cooling energy costs?">Pitch timestamp</button>
+        <button type="button" class="chip" data-q="Show me the GridMaster PUE efficiency table.">Cross-company test</button>
+        <button type="button" class="chip" data-q="How do I handle price objections?">General sales</button>
+        <button type="button" class="chip" data-q="What is the mortality rate for Vax-Alpha?">Unknown metric</button>
+        <button type="button" class="chip" data-q="How do I make a chocolate cake?">Out of scope</button>
       </div>
     </section>
 
-    <section id="resultSection" class="card result-card hidden">
+    <section id="resultSection" class="card hidden">
       <div class="result-header">
         <span id="tierBadge" class="badge">GROUNDED</span>
         <span id="intentLabel" class="muted-text"></span>
@@ -72,7 +72,7 @@
       </div>
 
       <details id="thoughtTrace" class="trace-details hidden">
-        <summary>Thought Trace &amp; Deterministic Scope</summary>
+        <summary>Thought Trace</summary>
         <pre id="traceJson"></pre>
       </details>
     </section>
