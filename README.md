@@ -4,19 +4,12 @@ Multi-tenant search engine for Reps that lets sales representatives search their
 
 ## Quick Start
 
-1. Place the provided dataset folders (`database/`, `assets/`, `raw_assets/`) inside `./data/`:
-   ```bash
-   mkdir -p data
-   unzip -q database-*.zip -d data
-   unzip -q assets-*.zip -d data
-   unzip -q raw_assets-*.zip -d data
-   ```
-
-2. Configure environment variables:
+1. Configure environment variables:
    ```bash
    cp .env.example .env
    ```
    Set `GEMINI_API_KEY` (or switch `LLM_PROVIDER=openai` and set `OPENAI_API_KEY`) in `.env`.
+   *(Note: `seed_data.zip` auto-extracts `database/` and `assets/` into `./data/` on startup. Optionally unzip `raw_assets-*.zip` into `./data/` if you want clickable local PDF downloads.)*
 
 2. Start all services (`postgres`, `qdrant`, `api`, `frontend`):
    ```bash

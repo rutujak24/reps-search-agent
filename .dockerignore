@@ -1,0 +1,10 @@
+.git
+.env
+.env.local
+data
+*.zip
+!seed_data.zip
+Reps_Takehome_2026.pdf
+__pycache__
+.pytest_cache
+.venv
