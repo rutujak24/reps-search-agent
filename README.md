@@ -1,6 +1,8 @@
 # Reps Search Agent
 
 Multi-tenant search engine for Reps that lets sales representatives search their assigned training materials (Watch Reps) and personal practice history (Submissions + AI Coach Feedback).
+Video walkthrough: https://vimeo.com/1255045380
+Hosted at: https://reps-search-agent-production.up.railway.app/
 
 ## Quick Start
 
